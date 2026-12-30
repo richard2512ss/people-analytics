@@ -127,6 +127,13 @@
     letter-spacing: 0.03em;
     margin: 1.5rem 0 0.6rem;
   }
+  .explain { font-size: 14px; line-height: 1.6; }
+  .explain p:first-child { margin-top: 0; }
+  .explain p:last-child { margin-bottom: 0; }
+  .formula { text-align: center; }
+  .table-scroll { overflow-x: auto; }
+  .explain table { width: 100%; border-collapse: collapse; text-align: left; }
+  .explain th, .explain td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
   .footnote {
     font-size: 12px;
     color: var(--text-secondary);
@@ -138,6 +145,7 @@
     padding: 1px 5px;
     border-radius: 4px;
     font-size: 11px;
+    overflow-wrap: anywhere;
   }
   .footnote a {
     color: var(--accent);
@@ -150,7 +158,7 @@
 <div class="wrap">
 
   <h1>Employee Attrition Probability Simulator</h1>
-  <p class="subtitle">Basedon a logistic regression model trained on the IBM HR Analytics Employee Attrition Dataset.</p>
+  <p class="subtitle">Based on a logistic regression model trained on the IBM HR Analytics Employee Attrition Dataset.</p>
 
   <!-- Always-visible probability, sticky at the top of the viewport -->
   <div class="sticky-result">
@@ -270,6 +278,38 @@
     </div>
   </div>
 
+  <div class="section-title">How the logit model works</div>
+  <div class="card explain">
+    <p>Someone either leaves (1) or stays (0). Logistic regression estimates the probability <em>p</em> of leaving in two steps.</p>
+
+    <p><strong>1. Add up a score.</strong> Each input is multiplied by its coefficient (β) and added to the intercept:</p>
+    <p class="formula">z = β₀ + β₁x₁ + β₂x₂ + … + βₖxₖ</p>
+
+    <p><strong>2. Turn the score into a probability.</strong> The logistic function keeps the result between 0 and 1:</p>
+    <p class="formula">p = 1 / (1 + e<sup>−z</sup>)</p>
+
+    <p>The name <em>logit</em> refers to the inverse of this function, the logarithm of the odds:</p>
+    <p class="formula">logit(p) = ln( p / (1 − p) ) = z</p>
+
+    <p><strong>Reading the coefficients.</strong> A positive β raises the probability and a negative β lowers it. e<sup>β</sup> is the <em>odds ratio</em>: how much the odds are multiplied when that input rises by one unit, with the others held constant.</p>
+
+    <div class="table-scroll">
+      <table>
+        <tr><th>Change</th><th>β</th><th>Odds multiplied by</th></tr>
+        <tr><td>Overtime (vs. none)</td><td>1.635</td><td>5.13</td></tr>
+        <tr><td>Frequent travel (vs. non-travel)</td><td>1.655</td><td>5.23</td></tr>
+        <tr><td>Rare travel (vs. non-travel)</td><td>0.838</td><td>2.31</td></tr>
+        <tr><td>+1 year since last promotion</td><td>0.133</td><td>1.14</td></tr>
+        <tr><td>+$1,000 monthly income</td><td>−0.105</td><td>0.90</td></tr>
+        <tr><td>+1 level of job involvement</td><td>−0.582</td><td>0.56</td></tr>
+      </table>
+    </div>
+
+    <p><strong>Example.</strong> With the simulator’s starting values, z ≈ −3.80, so p ≈ 2.2%. Switching only overtime to “Yes” gives z ≈ −2.16 and p ≈ 10.3%.</p>
+
+    <p>An odds ratio of 5.13 does not mean the probability is 5.13 times higher. The effect in percentage points depends on the starting point, and these coefficients show associations, not proof of cause.</p>
+  </div>
+
   <p class="footnote">
     Model: <code>glm(Attrition ~ Age + BusinessTravel + OverTime + MonthlyIncome + DistanceFromHome + YearsAtCompany + YearsSinceLastPromotion + JobInvolvement + WorkLifeBalance + EnvironmentSatisfaction + JobSatisfaction + NumCompaniesWorked, family = binomial)</code><br><br>
     Dataset: <a href="https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset" target="_blank" rel="noopener noreferrer">IBM HR Analytics Employee Attrition Dataset (Kaggle)</a>.<br>
@@ -359,23 +399,11 @@
     });
   }
 
-  document.getElementById('age').addEventListener('input', function(e){
-    state.age = parseInt(e.target.value, 10); render();
-  });
-  document.getElementById('income').addEventListener('input', function(e){
-    state.income = parseInt(e.target.value, 10); render();
-  });
-  document.getElementById('distance').addEventListener('input', function(e){
-    state.distance = parseInt(e.target.value, 10); render();
-  });
-  document.getElementById('years').addEventListener('input', function(e){
-    state.years = parseInt(e.target.value, 10); render();
-  });
-  document.getElementById('promo').addEventListener('input', function(e){
-    state.promo = parseInt(e.target.value, 10); render();
-  });
-  document.getElementById('companies').addEventListener('input', function(e){
-    state.companies = parseInt(e.target.value, 10); render();
+  ['age','income','distance','years','promo','companies'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', function(e){
+      state[id] = parseInt(e.target.value, 10);
+      render();
+    });
   });
 
   ['travel','overtime','involvement','worklife','envsat','jobsat'].forEach(function(id){
