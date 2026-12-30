@@ -394,35 +394,3 @@
 </script>
 </body>
 </html>
-  <div class="section-title">How the logit model works</div>
-  <div class="card" style="font-size:14px; line-height:1.6;">
-    <p style="margin-top:0;">Someone either leaves (1) or stays (0). Logistic regression estimates the probability <em>p</em> of leaving in two steps.</p>
-
-    <p><strong>1. Add up a score.</strong> Each input is multiplied by its coefficient (β) and added to the intercept:</p>
-    <p style="text-align:center;">z = β₀ + β₁x₁ + β₂x₂ + … + βₖxₖ</p>
-
-    <p><strong>2. Turn the score into a probability.</strong> The logistic function keeps the result between 0 and 1:</p>
-    <p style="text-align:center;">p = 1 / (1 + e<sup>−z</sup>)</p>
-
-    <p>The name <em>logit</em> refers to the inverse of this function, the logarithm of the odds:</p>
-    <p style="text-align:center;">logit(p) = ln( p / (1 − p) ) = z</p>
-
-    <p><strong>Reading the coefficients.</strong> A positive β raises the probability and a negative β lowers it. e<sup>β</sup> is the <em>odds ratio</em>: how much the odds are multiplied when that input rises by one unit, with the others held constant.</p>
-
-    <div style="overflow-x:auto;">
-      <table style="width:100%; border-collapse:collapse; text-align:left;">
-        <tr><th>Change</th><th>β</th><th>Odds multiplied by</th></tr>
-        <tr><td>Overtime (vs. none)</td><td>1.635</td><td>5.13</td></tr>
-        <tr><td>Frequent travel (vs. non-travel)</td><td>1.655</td><td>5.23</td></tr>
-        <tr><td>Rare travel (vs. non-travel)</td><td>0.838</td><td>2.31</td></tr>
-        <tr><td>+1 year since last promotion</td><td>0.133</td><td>1.14</td></tr>
-        <tr><td>+$1,000 monthly income</td><td>−0.105</td><td>0.90</td></tr>
-        <tr><td>+1 level of job involvement</td><td>−0.582</td><td>0.56</td></tr>
-      </table>
-    </div>
-
-    <p><strong>Example.</strong> With the simulator’s starting values, z ≈ −3.80, so p ≈ 2.2%. Switching only overtime to “Yes” gives z ≈ −2.16 and p ≈ 10.3%.</p>
-
-    <p style="margin-bottom:0;">An odds ratio of 5.13 does not mean the probability is 5.13 times higher. The effect in percentage points depends on the starting point, and these coefficients show associations, not proof of cause.</p>
-  </div>
-
